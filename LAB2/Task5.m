@@ -1,6 +1,6 @@
 load('tridata','x','y1','y2','im1','im2','C1','C2');
 
-figure(6);image([im1 im2]);
+figure(7);image([im1 im2]);
 colormap(gray(256));hold on;
 
 for k=1:size(y1,2)
@@ -20,7 +20,7 @@ n2 = null(C2);
 n1 = n1/n1(4);
 n2 = n2/n2(4);
 
-figure(7);plot3(xrec(1,:),xrec(2,:),xrec(3,:),'bo'); hold on;
+figure(8);plot3(xrec(1,:),xrec(2,:),xrec(3,:),'bo'); hold on;
 plot3(n1(1), n1(2), n1(3), 'ro')
 plot3(n2(1), n2(2), n2(3), 'go')
 

@@ -2,7 +2,7 @@
 im1=imread("dinosaur0.png");
 im2=imread("dinosaur5.png");
 load("dino_Ps","P");
-figure(1);image([im1 im2]);
+figure(5);image([im1 im2]);
 
 [y14,y24]=correspondences_select(im1,im2);
 
