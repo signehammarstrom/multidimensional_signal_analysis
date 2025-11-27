@@ -145,7 +145,7 @@ im = double(imread('Scalespace0.png'));
 
 figure(12);colormap(gray);imagesc(im);
 
-cert = double(rand(size(im)) > 0.90); 
+cert = double(rand(size(im)) > 0.80); 
 imcert = im.*cert;
 figure(13);colormap(gray);imagesc(imcert);
 
@@ -207,8 +207,8 @@ y = x'
 a = exp(-(x.^2+y.^2)/4);
 
 imlp = conv2(imcert, a, 'same');
-G = conv2(cert, a, 'same'); 
-c = imlp./G;
-figure(20);colormap(gray);imagesc(c);
+Ggrid = conv2(cert, a, 'same'); 
+cgrid = imlp./Ggrid;
+figure(20);colormap(gray);imagesc(cgrid);
 
 % Q7: We made a larger grid for a like this
