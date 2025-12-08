@@ -118,13 +118,13 @@ subplot(2,3,M);imagesc(imrec);axis('off'); %Display image
 title(sprintf('%d principal components',M)); %Set title
 end
 
-M = 35;
-figure(13);
-c=PC(:,1:M)'*A; %Compute coordinates from blocks
-Arec=PC(:,1:M)*c; %Reconstruct blocks from coordinates
-imrec=col2im(Arec,[N N],size(im),'distinct'); %Reshape into image
-imagesc(imrec);axis('off'); %Display image
-title(sprintf('%d principal components',M)); %Set title
+%M = 35;
+%figure(13);
+%c=PC(:,1:M)'*A; %Compute coordinates from blocks
+%Arec=PC(:,1:M)*c; %Reconstruct blocks from coordinates
+%imrec=col2im(Arec,[N N],size(im),'distinct'); %Reshape into image
+%imagesc(imrec);axis('off'); %Display image
+%title(sprintf('%d principal components',M)); %Set title
 
 % baboon - 4
 % fingerprint - 6
@@ -141,3 +141,187 @@ subplot(2,3,cnt);h=mesh(reshape(PC(:,cnt),N,N));
 set(h,'edgecolor','black');axis([1 N 1 N -0.5 0.5]);
 title(sprintf('principal component %d',cnt));
 end
+
+
+imboat = double(imread('boat.png'));
+N = 8;
+A = im2col(imboat,[N N],'distinct');
+size(A)
+
+
+[PCboat S] = svd(A); %Compute SVD of A
+PM = diag(S); %magnitudes are given by the singular values
+
+figure(15);colormap('gray');
+
+for M=1:6,
+c=PC(:,1:M)'*A; %Compute coordinates from blocks
+Arec=PCboat(:,1:M)*c; %Reconstruct blocks from coordinates
+imrec=col2im(Arec,[N N],size(imboat),'distinct'); %Reshape into image
+subplot(2,3,M);imagesc(imrec);axis('off'); %Display image
+title(sprintf('%d principal components',M)); %Set title
+end
+
+% Does not look good, because the prinipal components from the two images
+% are quite different. edges look bad but the structure is good because of
+% the first Principal comp. is the same.
+
+%% 3.2
+im = double(imread('boat.png'));
+
+figure(10);colormap('gray');imagesc(im);
+N = 16;
+A = im2col(im,[N N],'distinct');
+
+[PC S] = svd(A); %Compute SVD of A
+PM = diag(S);
+
+figure(16);colormap('gray');
+for M=1:18,
+c=PC(:,1:M)'*A; %Compute coordinates from blocks
+Arec=PC(:,1:M)*c; %Reconstruct blocks from coordinates
+imrec=col2im(Arec,[N N],size(im),'distinct'); %Reshape into image
+subplot(3,6,M);imagesc(imrec);axis('off'); %Display image
+title(sprintf('%d principal components',M)); %Set title
+end
+
+% When blocksize changes 4x4 is very good more data for each component
+% 16x16 needed 16 principal components, because of less data per component
+
+%% 3.3
+
+im = double(imread('ploop.png')); % Choose you image here!
+M = 64;
+
+N = 8;
+A = im2col(im,[N N],'distinct');
+size(A)
+
+C = A*A';        
+[e l] = eig(C);
+[PM p] = sort(diag(l),'descend');
+PC = e(:,p);
+
+[PC S] = svd(A);
+PM = diag(S);
+
+figure(17);
+subplot(2,1,1);plot(PM,'o');
+subplot(2,1,2);plot(log(PM),'o');
+
+figure(18);colormap('gray');
+for M=1:6,
+c=PC(:,1:M)'*A;    %Compute coordinates from blocks
+Arec=PC(:,1:M)*c;  %Reconstruct blocks from coordinates
+imrec=col2im(Arec,[N N],size(im),'distinct');  %Reshape into image
+subplot(2,3,M);imagesc(imrec);axis('off'); %Display image
+title(sprintf('%d principal components',M)); %Set title
+end
+
+
+
+figure(19);colormap('gray');
+for cnt=1:6,
+subplot(2,3,cnt);h=mesh(reshape(PC(:,cnt),N,N));
+set(h,'edgecolor','black');axis([1 N 1 N -0.5 0.5]);
+title(sprintf('principal component %d',cnt));
+end
+
+% There is a big difference between ploop and the other images in terms of
+% principal values and components.
+
+% The reconstruction is not very good, principle components are not
+% linearly dependent and does not go to zero
+im = rand(512,512);
+
+M = 8;
+
+N = 8;
+A = im2col(im,[N N],'distinct');
+size(A)
+
+C = A*A';        
+[e l] = eig(C);
+[PM p] = sort(diag(l),'descend');
+PC = e(:,p);
+
+%[PC S] = svd(A);
+%PM = diag(S);
+
+figure(20);
+subplot(2,1,1);plot(PM,'o');
+subplot(2,1,2);plot(log(PM),'o');
+
+figure(21);colormap('gray');
+c=PC(:,1:M)'*A;    %Compute coordinates from blocks
+Arec=PC(:,1:M)*c;  %Reconstruct blocks from coordinates
+imrec=col2im(Arec,[N N],size(im),'distinct');  %Reshape into image
+imagesc(imrec);axis('off');     %Display image
+
+
+figure(22);colormap('gray');
+for cnt=1:6,
+subplot(2,3,cnt);h=mesh(reshape(PC(:,cnt),N,N));
+set(h,'edgecolor','black');axis([1 N 1 N -0.5 0.5]);
+title(sprintf('principal component %d',cnt));
+end
+
+% They appeared the same with just one principal component
+
+% ANSWER: Yes, there is no consistency, that's what we expected.
+% What is the result?
+%
+
+%%
+
+im = double(imread('boat.png')); % Choose you image here!
+
+figure(21);colormap('gray');
+A = im2col(im,[N N],'distinct');
+c=PC(:,1:M)'*A;    %Compute coordinates from blocks
+Arec=PC(:,1:M)*c;  %Reconstruct blocks from coordinates
+imrec=col2im(Arec,[N N],size(im),'distinct');  %Reshape into image
+imagesc(imrec);axis('off');     %Display image
+
+% We can se what picture it is, but compared to how many M were
+% needed previously its bad.
+
+%% Use nataural image to reconstruct rand image
+
+im = double(imread('taxi.png')); % Choose you image here!
+M = 8;
+
+N = 8;
+A = im2col(im,[N N],'distinct');
+size(A)
+
+C = A*A';        
+[e l] = eig(C);
+[PM p] = sort(diag(l),'descend');
+PC = e(:,p);
+
+[PC S] = svd(A);
+PM = diag(S);
+
+figure(22);
+subplot(2,1,1);plot(PM,'o');
+subplot(2,1,2);plot(log(PM),'o');
+
+figure(23);colormap('gray');
+c=PC(:,1:M)'*A;    %Compute coordinates from blocks
+Arec=PC(:,1:M)*c;  %Reconstruct blocks from coordinates
+imrec=col2im(Arec,[N N],size(im),'distinct');  %Reshape into image
+imagesc(imrec);axis('off');     %Display image
+
+
+
+im = rand(512,512);
+
+figure(24);colormap('gray');
+A = im2col(im,[N N],'distinct');
+c=PC(:,1:M)'*A;    %Compute coordinates from blocks
+Arec=PC(:,1:M)*c;  %Reconstruct blocks from coordinates
+imrec=col2im(Arec,[N N],size(im),'distinct');  %Reshape into image
+imagesc(imrec);axis('off');     %Display image
+
+% The previous image were more detailed.
