@@ -218,7 +218,7 @@ s=real(ifftshift(ifft(fftshift(S))));
 figure(1);plot(0:255,s);
 title('Input signal');
 
-[h0, g0, h1, g1]=wfilters('db3')
+[h0, g0, h1, g1]=wfilters('db3');
 
 flength=length(h0);
 u1=((-flength/2):(flength/2-1))*2*pi/flength;
@@ -230,8 +230,156 @@ subplot(4,1,4);plot(u1,abs(fftshift(fft(g1))));title('FT of g1');
 
 % QUESTION: How would you characterise the filters in terms of their 
 % frequency response functions?
-% ANSWER:
+% ANSWER: g is high pass while h is low pass
 
 % QUESTION: Are the filter coefficients related to each other in the way
 % you expected?
-% ANSWER:
+% ANSWER: Yes they look correct
+
+dwtmode('per'); %Set periodic mode of filtering operations
+[a d]=dwt(s,h0,g0);
+figure(3);
+subplot(2,1,1);plot(a);title('a');
+subplot(2,1,2);plot(d);title('d');
+% QUESTION: How would you characterise the two signals a and d?
+% ANSWER: High amplitude low freq for a, contrary for d
+
+srec1=idwt(a,d,h1,g1);
+figure(4);plot(0:255,srec1);
+title('Reconstructed signal');
+
+% QUESTION: The reconstructed signal should be equal to the input signal.
+% Verify this. Are they equal?
+% ANSWER: Yes very similar
+
+
+%% Section 4.2
+
+[a1 d1]=dwt(s,h0,g0);
+[a2 d2]=dwt(a1,h0,g0);
+figure(5);
+subplot(3,1,1);plot(a2);title('a2');
+subplot(3,1,2);plot(d2);title('d2');
+subplot(3,1,3);plot(d1);title('d1');
+
+% Here is the reconstruction:
+a1rec=idwt(a2,d2,h1,g1);
+srec2=idwt(a1rec,d1,h1,g1);
+figure(6);plot(srec2);title('Reconstructed signal');
+
+% QUESTION: Verify that the reconstructed signal equals the input signal.
+% Are they equal?
+% ANSWER: Yes
+
+% Code snippet (A)
+N=1;ad=s;p=length(s);figure(7);
+for cnt=1:N,
+[a d]=dwt(ad(1:p),h0,g0);
+ad(1:p)=[a d];
+subplot(N+1,1,N+2-cnt);
+plot(d);title(sprintf('details level %d',cnt));
+p=p/2;
+end
+subplot(N+1,1,1);plot(a);
+title(sprintf('approximation level %d',cnt));
+figure(8);plot(ad);
+title('Concatenated approximation and details');
+
+% Code snippet (B)
+for cnt=1:N,
+ad(1:(2*p))=idwt(ad(1:p),ad((p+1):(2*p)),h1,g1);
+p=2*p;
+end
+figure(9);plot(ad);title('Reconstructed signal');
+
+% QUESTION: Is the reconstructed signal in figure 9 equal to the input
+% signal, figure 1?
+% ANSWER: Yes 
+
+%% Section 4.3
+
+% QUESTION: If you use some reasonable value for N and consider the
+% approximation and detail signals, how would you implement such a 
+% quantisation? Which components seem to need more bits than others?
+% ANSWER: The approximation needs for bits because of the signal power, the
+% details require less. 
+
+%q = [16 3;16 2;16 1;16 0.1]; %Change this if needed
+%[ad, bps] = quantisead(ad,q); %Replace the channels with quantised values
+
+% Code snippet (A)
+N=3;ad=s;p=length(s);figure(7);
+for cnt=1:N
+[a, d]=dwt(ad(1:p),h0,g0);
+ad(1:p)=[a d];
+
+subplot(N+1,1,N+2-cnt);
+plot(d);title(sprintf('details level %d',cnt));
+p=p/2;
+end
+
+subplot(N+1,1,1);plot(a);
+title(sprintf('approximation level %d',cnt));
+figure(10);plot(ad);
+title('Concatenated approximation and details');
+
+
+q = [16 2;16 0.5;16 0.2;16 0.03];
+[ad, bps] = quantisead(ad,q);
+
+% Reconstruct
+% Code snippet (B)
+for cnt=1:N
+ad(1:(2*p))=idwt(ad(1:p),ad((p+1):(2*p)),h1,g1);
+p=2*p;
+end
+figure(100);
+subplot(3,1,1);plot(s);title('Original signal');
+subplot(3,1,2);plot(ad);title('Reconstructed signal');
+subplot(3,1,3);plot(s-ad);title('Difference');
+SNR=log10(max(s)/std(ad-s))*20
+bps
+
+% QUESTION: What SNR do you get? What is the average number of bits
+% per sample?
+% ANSWER: SNR = 102.7, bps = 16
+
+%% Last task
+
+% Code snippet (A)
+N=4;ad=s;p=length(s);figure(7);
+for cnt=1:N
+[a, d]=dwt(ad(1:p),h0,g0);
+ad(1:p)=[a d];
+
+subplot(N+1,1,N+2-cnt);
+plot(d);title(sprintf('details level %d',cnt));
+p=p/2;
+end
+
+subplot(N+1,1,1);plot(a);
+title(sprintf('approximation level %d',cnt));
+figure(10);plot(ad);
+title('Concatenated approximation and details');
+
+q = [6 3;3 0.5;3 0.5;2 0.2;1 0.02];
+[ad, bps] = quantisead(ad,q);
+
+p= p_save;
+
+% Reconstruct
+% Code snippet (B)
+for cnt=1:N
+ad(1:(2*p))=idwt(ad(1:p),ad((p+1):(2*p)),h1,g1);
+p=2*p;
+end
+figure(100);
+subplot(3,1,1);plot(s);title('Original signal');
+subplot(3,1,2);plot(ad);title('Reconstructed signal');
+subplot(3,1,3);plot(s-ad);title('Difference');
+SNR=log10(max(s)/std(ad-s))*20
+bps
+
+% QUESTION: What SNR do you get? What is the average number of bits
+% per sample?
+% ANSWER: SNR = 102.7, bps = 16
